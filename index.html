@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador: Reto Teórico IA</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Carga de Google Font (Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Estilos para el código inline */
+        code {
+            background-color: #1e293b; /* bg-slate-800 */
+            color: #e2e8f0; /* text-slate-200 */
+            padding: 0.2em 0.4em;
+            margin: 0;
+            font-size: 0.9em;
+            border-radius: 6px;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        /* Estilo para el diploma */
+        .diploma {
+            font-family: 'Playfair Display', serif;
+        }
+        .diploma-name {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 2.5rem;
+            color: #0e7490; /* text-cyan-700 */
+        }
+        /* Ocultar flechas en input de número */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+          -webkit-appearance: none; 
+          margin: 0; 
+        }
+        input[type=number] {
+          -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-gray-100 flex items-center justify-center min-h-screen p-4 transition-all duration-500">
+
+    <!-- Contenedor Principal -->
+    <div id="app-container" class="bg-slate-800 p-6 sm:p-10 rounded-2xl shadow-2xl max-w-3xl w-full transition-all duration-500">
+
+        <!-- 1. Pantalla de Bienvenida -->
+        <div id="welcome-screen">
+            <div class="flex justify-center mb-4">
+                <!-- Icono SVG de IA -->
+                <svg class="w-20 h-20 text-cyan-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 3v1.5M4.5 8.25H3m18 0h-1.5M4.5 12H3m18 0h-1.5m-15 3.75H3m18 0h-1.5M8.25 19.5V21M12 3v1.5m0 15V21m3.75-18v1.5m0 15V21m-7.5 0v-1.5m0-15V3" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9a3 3 0 100 6 3 3 0 000-6z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.362 15.362a3 3 0 11-5.724 0 3 3 0 015.724 0zM12 12c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2-1.343-2-3-2z" />
+                </svg>
+            </div>
+            <h1 class="text-3xl font-bold text-center text-white mb-4">Simulador: Reto Teórico IA</h1>
+            <p class="text-center text-lg text-slate-300 mb-6">¡Hola, futuro experto en IA! 👋 Estás a punto de comenzar tu entrenamiento. Este es un espacio seguro para practicar. ¡Aquí no hay errores, solo aprendizaje!</p>
+            <p class="text-center text-md text-slate-400 mb-6">Por favor, dinos tu nombre para preparar tu diploma:</p>
+            
+            <div class="flex flex-col gap-4">
+                <input type="text" id="student-name-input" placeholder="Escribe tu nombre aquí..." class="w-full p-4 bg-slate-700 border-2 border-slate-600 rounded-lg text-white text-lg focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500 transition-all">
+                <button id="start-game-btn" class="w-full bg-cyan-500 hover:bg-cyan-400 text-slate-900 text-lg font-bold py-4 px-6 rounded-lg transition-all transform hover:scale-105 shadow-lg">
+                    ¡Comenzar Aventura!
+                </button>
+            </div>
+            <p id="name-error" class="text-red-400 text-center mt-4 hidden">¡Oye! No olvides escribir tu nombre.</p>
+        </div>
+
+        <!-- 2. Pantalla de Juego -->
+        <div id="game-screen" class="hidden">
+            <!-- Barra de Progreso -->
+            <div class="mb-4">
+                <div class="flex justify-between text-sm text-slate-300 mb-2">
+                    <span id="progress-text">Pregunta 1 de 10</span>
+                    <span id="error-counter" class="font-bold text-red-400">Errores: 0 / 3</span>
+                </div>
+                <div class="w-full bg-slate-600 rounded-full h-3">
+                    <div id="progress-bar" class="bg-cyan-400 h-3 rounded-full transition-all duration-300" style="width: 10%"></div>
+                </div>
+            </div>
+
+            <!-- Pregunta -->
+            <h2 id="question-text" class="text-2xl font-semibold text-white my-8 min-h-[100px]">
+                Cargando pregunta...
+            </h2>
+
+            <!-- Opciones de Respuesta -->
+            <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Las opciones se generarán con JS -->
+            </div>
+        </div>
+
+        <!-- 3. Pantalla Final (Diploma) -->
+        <div id="final-screen" class="hidden text-center">
+            <h1 id="final-title" class="text-4xl font-bold text-cyan-400 mb-6">¡Felicitaciones!</h1>
+            
+            <!-- El Diploma -->
+            <div class="diploma bg-white text-slate-900 p-6 sm:p-10 rounded-lg shadow-xl border-4 border-cyan-400 max-w-2xl mx-auto mb-6">
+                <h2 class="text-3xl font-bold text-slate-800">Certificado de Práctica</h2>
+                <p class="text-lg text-slate-600 mt-4">Otorgado a:</p>
+                <p id="diploma-name" class="diploma-name my-4">Estudiante Valiente</p>
+                <p class="text-lg text-slate-600">Por completar exitosamente el Simulador del Reto Teórico de Inteligencia Artificial.</p>
+                <p id="diploma-score" class="text-3xl font-bold text-slate-800 my-6">Puntaje: 10 / 10</p>
+                <div class="flex justify-between items-center mt-8">
+                    <span id="diploma-date" class="text-sm text-slate-500">26 de octubre de 2025</span>
+                    <span class="text-lg font-bold text-cyan-600">Talento Tech</span>
+                </div>
+            </div>
+
+            <p id="attempts-text" class="text-lg text-slate-300 mb-8">Lo lograste en 1 intento.</p>
+
+            <button id="restart-game-btn" class="bg-cyan-500 hover:bg-cyan-400 text-slate-900 text-lg font-bold py-3 px-8 rounded-lg transition-all transform hover:scale-105 shadow-lg">
+                ¡Volver a intentar!
+            </button>
+        </div>
+
+    </div>
+
+    <!-- 4. Modal de Retroalimentación -->
+    <div id="feedback-modal" class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center p-4 hidden transition-opacity duration-300">
+        <div id="modal-content" class="bg-slate-800 p-8 rounded-2xl shadow-2xl max-w-lg w-full border-b-8 border-green-500">
+            <h3 id="modal-title" class="text-3xl font-bold text-white mb-4">¡Correcto!</h3>
+            <p id="modal-text" class="text-lg text-slate-200 mb-8">
+                ¡Excelente! Esa es la respuesta.
+            </p>
+            <button id="next-question-btn" class="w-full bg-cyan-500 hover:bg-cyan-400 text-slate-900 text-lg font-bold py-3 px-6 rounded-lg transition-all transform hover:scale-105">
+                Siguiente
+            </button>
+        </div>
+    </div>
+
+    <script type="module">
+        // --- BASE DE DATOS DE PREGUNTAS ---
+        // Extraídas del PDF, con formato <code> para el código
+        const allQuestions = [
+            {
+                question: "¿Cuál de las siguientes opciones define mejor el objetivo principal de la Inteligencia Artificial (IA)?",
+                options: [
+                    { text: "Reemplazar completamente a los humanos en todas las tareas." },
+                    { text: "Crear robots con apariencia y comportamiento humanos." },
+                    { text: "Automatizar todas las tareas repetitivas en la industria." },
+                    { text: "Desarrollar sistemas que puedan simular la inteligencia humana y realizar tareas que normalmente requieren inteligencia." }
+                ],
+                correctAnswer: "Desarrollar sistemas que puedan simular la inteligencia humana y realizar tareas que normalmente requieren inteligencia.",
+                feedback: "¡Exacto! Esta es la definición más precisa. La IA busca crear sistemas que puedan razonar, aprender, resolver problemas y tomar decisiones de manera similar a los humanos."
+            },
+            {
+                question: "¿Cuál de los siguientes NO es un tipo principal de aprendizaje utilizado en la Inteligencia Artificial?",
+                options: [
+                    { text: "Aprendizaje No Supervisado" },
+                    { text: "Aprendizaje Deductivo" },
+                    { text: "Aprendizaje por Refuerzo" },
+                    { text: "Aprendizaje Supervisado" }
+                ],
+                correctAnswer: "Aprendizaje Deductivo",
+                feedback: "El aprendizaje deductivo es un enfoque de razonamiento lógico. Si bien la lógica es importante en la IA, no se considera un tipo principal de *aprendizaje automático* como los otros tres (Supervisado, No Supervisado y por Refuerzo)."
+            },
+            {
+                question: "¿Cuál de las siguientes opciones es la forma correcta de imprimir el mensaje \"Hola Mundo\" en Python?",
+                options: [
+                    { text: "<code>System.out.println(\"Hola Mundo\")</code>" },
+                    { text: "<code>Console.WriteLine(\"Hola Mundo\")</code>" },
+                    { text: "<code>print \"Hola Mundo\"</code>" },
+                    { text: "<code>print(\"Hola Mundo\")</code>" }
+                ],
+                correctAnswer: "<code>print(\"Hola Mundo\")</code>",
+                feedback: "¡Así es! Esta es la sintaxis correcta en Python 3. La función <code>print()</code> requiere paréntesis alrededor del mensaje que quieres mostrar."
+            },
+            {
+                question: "¿Cuál de las siguientes opciones es la forma correcta de definir una función en Python?",
+                options: [
+                    { text: "<code>def mi_funcion():</code>" },
+                    { text: "<code>void mi_funcion():</code>" },
+                    { text: "<code>define mi_funcion():</code>" },
+                    { text: "<code>function mi_funcion():</code>" }
+                ],
+                correctAnswer: "<code>def mi_funcion():</code>",
+                feedback: "¡Perfecto! En Python, usamos la palabra clave <code>def</code> seguida del nombre de la función y paréntesis <code>()</code> para definirla."
+            },
+            {
+                question: "¿Cuál de las siguientes opciones es la forma correcta de leer un archivo CSV llamado \"datos.csv\" en un DataFrame de Pandas?",
+                options: [
+                    { text: "<code>df = read_csv(\"datos.csv\")</code>" },
+                    { text: "<code>df = DataFrame.read_csv(\"datos.csv\")</code>" },
+                    { text: "<code>df = pd.read_csv(\"datos.csv\")</code>" },
+                    { text: "<code>df = pandas.read_csv(\"datos.csv\")</code>" }
+                ],
+                correctAnswer: "<code>df = pd.read_csv(\"datos.csv\")</code>",
+                feedback: "¡Muy bien! Esta es la forma más común. Primero, importas la biblioteca con <code>import pandas as pd</code>, y luego usas <code>pd.read_csv()</code> para leer el archivo."
+            },
+            {
+                question: "¿Cuál de los siguientes métodos de Pandas se utiliza para mostrar las primeras 5 filas de un DataFrame llamado <code>df</code>?",
+                options: [
+                    { text: "<code>df.head()</code>" },
+                    { text: "<code>df.top()</code>" },
+                    { text: "<code>df.first()</code>" },
+                    { text: "<code>df.show()</code>" }
+                ],
+                correctAnswer: "<code>df.head()</code>",
+                feedback: "¡Correcto! <code>df.head()</code> te muestra un vistazo de las primeras 5 filas. Si quisieras ver más, por ejemplo 10, usarías <code>df.head(10)</code>."
+            },
+            {
+                question: "¿Cuál de las siguientes bibliotecas de Python es la más comúnmente utilizada para crear gráficos estáticos, como histogramas y diagramas de dispersión?",
+                options: [
+                    { text: "Matplotlib" },
+                    { text: "Seaborn" },
+                    { text: "Plotly" },
+                    { text: "Bokeh" }
+                ],
+                correctAnswer: "Matplotlib",
+                feedback: "Matplotlib es la biblioteca fundamental para la visualización de datos en Python. Es la base sobre la que se construyen muchas otras y es perfecta para crear esos gráficos estáticos."
+            },
+            {
+                question: "¿Cuál de las siguientes funciones de Matplotlib se utiliza para establecer el título de un gráfico?",
+                options: [
+                    { text: "<code>plt.title()</code>" },
+                    { text: "<code>plt.legend()</code>" },
+                    { text: "<code>plt.xlabel()</code>" },
+                    { text: "<code>plt.ylabel()</code>" }
+                ],
+                correctAnswer: "<code>plt.title()</code>",
+                feedback: "¡Simple y directo! <code>plt.title('Mi Título')</code> es la función que se utiliza para ponerle un título a tu gráfico."
+            },
+            {
+                question: "¿Cuál de las siguientes bibliotecas de Python es más comúnmente utilizada para construir y entrenar redes neuronales simples para tareas de clasificación?",
+                options: [
+                    { text: "TensorFlow" },
+                    { text: "Scikit-learn" },
+                    { text: "Numpy" },
+                    { text: "Pandas" }
+                ],
+                correctAnswer: "Scikit-learn",
+                feedback: "¡Buena esa! Aunque TensorFlow es muy potente para redes complejas, Scikit-learn (con su <code>MLPClassifier</code>) es fantástica y más directa para redes neuronales más simples."
+            },
+            {
+                question: "¿Cuál de los siguientes paquetes de Python es comúnmente utilizado para implementar sistemas basados en lógica difusa?",
+                options: [
+                    { text: "sciPy" },
+                    { text: "scikit-fuzzy (skfuzzy)" },
+                    { text: "sympy" },
+                    { text: "statsmodels" }
+                ],
+                correctAnswer: "scikit-fuzzy (skfuzzy)",
+                feedback: "¡Exactamente! <code>scikit-fuzzy</code> (o <code>skfuzzy</code>) es la biblioteca especializada en Python para todo lo relacionado con lógica difusa."
+            }
+        ];
+
+        // --- ESTADO DEL JUEGO ---
+        let studentName = "";
+        let currentQuestionIndex = 0;
+        let correctAnswers = 0;
+        let incorrectAnswers = 0;
+        let totalAttempts = 1;
+        let shuffledQuestions = [];
+        let nextAction = null; // Función a ejecutar después de cerrar el modal
+
+        // --- SELECTORES DEL DOM ---
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const finalScreen = document.getElementById('final-screen');
+        
+        const nameInput = document.getElementById('student-name-input');
+        const nameError = document.getElementById('name-error');
+        const startGameBtn = document.getElementById('start-game-btn');
+        const restartGameBtn = document.getElementById('restart-game-btn');
+
+        const progressText = document.getElementById('progress-text');
+        const errorCounter = document.getElementById('error-counter');
+        const progressBar = document.getElementById('progress-bar');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+
+        const feedbackModal = document.getElementById('feedback-modal');
+        const modalContent = document.getElementById('modal-content');
+        const modalTitle = document.getElementById('modal-title');
+        const modalText = document.getElementById('modal-text');
+        const nextQuestionBtn = document.getElementById('next-question-btn');
+
+        const finalTitle = document.getElementById('final-title');
+        const diplomaName = document.getElementById('diploma-name');
+        const diplomaScore = document.getElementById('diploma-score');
+        const diplomaDate = document.getElementById('diploma-date');
+        const attemptsText = document.getElementById('attempts-text');
+
+        // --- FUNCIONES DE LÓGICA ---
+
+        // Función para barajar un array (Algoritmo Fisher-Yates)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Iniciar el juego
+        function startGame() {
+            studentName = nameInput.value.trim();
+            if (studentName === "") {
+                nameError.classList.remove('hidden');
+                return;
+            }
+            nameError.classList.add('hidden');
+            totalAttempts = 1; // Resetea intentos al empezar un nuevo juego
+            
+            // Efecto de "zoom out" para la transición
+            const container = document.getElementById('app-container');
+            container.classList.add('scale-95', 'opacity-0');
+            
+            setTimeout(() => {
+                welcomeScreen.classList.add('hidden');
+                finalScreen.classList.add('hidden');
+                gameScreen.classList.remove('hidden');
+                startRound();
+                container.classList.remove('scale-95', 'opacity-0');
+            }, 300);
+        }
+
+        // Iniciar una nueva ronda de preguntas
+        function startRound() {
+            currentQuestionIndex = 0;
+            correctAnswers = 0;
+            incorrectAnswers = 0;
+            shuffledQuestions = shuffleArray([...allQuestions]);
+            updateStats();
+            displayQuestion();
+        }
+
+        // Mostrar la pregunta actual
+        function displayQuestion() {
+            const question = shuffledQuestions[currentQuestionIndex];
+            questionText.innerHTML = question.question; // Usamos innerHTML para renderizar <code>
+            
+            optionsContainer.innerHTML = ''; // Limpiar opciones anteriores
+            const shuffledOptions = shuffleArray([...question.options]);
+
+            shuffledOptions.forEach(option => {
+                const optionElement = document.createElement('button');
+                optionElement.innerHTML = option.text;
+                optionElement.className = "w-full text-left p-4 bg-slate-700 rounded-lg text-lg text-slate-200 border-2 border-transparent hover:border-cyan-500 hover:bg-slate-600 transition-all focus:outline-none focus:ring-2 focus:ring-cyan-500";
+                optionElement.onclick = () => checkAnswer(option.text, question);
+                optionsContainer.appendChild(optionElement);
+            });
+        }
+
+        // Actualizar estadísticas (progreso y errores)
+        function updateStats() {
+            progressText.textContent = `Pregunta ${currentQuestionIndex + 1} de ${allQuestions.length}`;
+            errorCounter.textContent = `Errores: ${incorrectAnswers} / 3`;
+            const progressPercentage = ((currentQuestionIndex) / allQuestions.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+        }
+
+        // Comprobar la respuesta seleccionada
+        function checkAnswer(selectedAnswer, question) {
+            // Deshabilitar botones para evitar clicks múltiples
+            Array.from(optionsContainer.children).forEach(button => {
+                button.disabled = true;
+                button.classList.add('opacity-50', 'cursor-not-allowed');
+            });
+            
+            const isCorrect = (selectedAnswer === question.correctAnswer);
+            let title, text;
+
+            if (isCorrect) {
+                correctAnswers++;
+                title = "¡Excelente! ✨";
+                text = `¡Respuesta correcta! ${question.feedback}`;
+                modalContent.className = modalContent.className.replace(/border-.*-500/, 'border-green-500');
+            } else {
+                incorrectAnswers++;
+                title = "¡Ups! Casi... 😥";
+                text = `Esa no era. ¡No te preocupes, de los errores se aprende!<br><br><strong>La respuesta correcta es:</strong> ${question.correctAnswer}<br><br><strong>¿Por qué?</strong> ${question.feedback}`;
+                modalContent.className = modalContent.className.replace(/border-.*-500/, 'border-red-500');
+            }
+
+            // Comprobar estado del juego
+            if (incorrectAnswers >= 3) {
+                title = "¡Oh no! (╥_╥)";
+                text = "Has acumulado 3 errores. ¡Pero no te rindas! La práctica hace al maestro. Vamos a reiniciar las preguntas para que puedas intentarlo de nuevo.";
+                totalAttempts++;
+                nextAction = startRound; // Siguiente acción: reiniciar ronda
+                nextQuestionBtn.textContent = "Reiniciar Ronda";
+            } else if (currentQuestionIndex === allQuestions.length - 1) {
+                title = isCorrect ? "¡Genial! ¡Última pregunta!" : "¡Casi! Última pregunta...";
+                text += "<br><br><strong>¡Has completado todas las preguntas!</strong> Veamos tu resultado final...";
+                nextAction = showFinalScreen; // Siguiente acción: mostrar diploma
+                nextQuestionBtn.textContent = "Ver Resultados";
+            } else {
+                currentQuestionIndex++;
+                text += "<br><br>¡Vamos a la siguiente! ¡Tú puedes!";
+                nextAction = displayQuestion; // Siguiente acción: siguiente pregunta
+                nextQuestionBtn.textContent = "Siguiente Pregunta";
+            }
+            
+            // Actualizar stats ANTES de mostrar el modal
+            if (currentQuestionIndex < allQuestions.length) {
+                updateStats();
+            } else {
+                // Si es la última, muestra la barra al 100%
+                progressBar.style.width = '100%';
+                progressText.textContent = `Completado`;
+            }
+
+            showModal(title, text);
+        }
+
+        // Mostrar el modal de retroalimentación
+        function showModal(title, text) {
+            modalTitle.textContent = title;
+            modalText.innerHTML = text;
+            feedbackModal.classList.remove('hidden');
+            feedbackModal.classList.add('opacity-100');
+        }
+
+        // Cerrar el modal y ejecutar la siguiente acción
+        function closeModal() {
+            feedbackModal.classList.add('hidden');
+            feedbackModal.classList.remove('opacity-100');
+            if (nextAction) {
+                nextAction(); // Ejecutar la acción pendiente (displayQuestion, startRound, o showFinalScreen)
+            }
+        }
+
+        // Mostrar la pantalla final con el diploma
+        function showFinalScreen() {
+            gameScreen.classList.add('hidden');
+            finalScreen.classList.remove('hidden');
+
+            const score = correctAnswers;
+            const total = allQuestions.length;
+            
+            finalTitle.textContent = `¡Felicitaciones, ${studentName}!`;
+            diplomaName.textContent = studentName;
+            diplomaScore.textContent = `Puntaje: ${score} / ${total}`;
+            diplomaDate.textContent = new Date().toLocaleDateString("es-ES", { day: 'numeric', month: 'long', year: 'numeric' });
+            
+            if (totalAttempts === 1) {
+                attemptsText.textContent = "¡Lo lograste en el primer intento! ¡Increíble!";
+            } else {
+                attemptsText.textContent = `Completaste la práctica en ${totalAttempts} intentos. ¡La perseverancia es clave!`;
+            }
+        }
+
+        // Reiniciar el juego desde el principio
+        function restartFromStart() {
+            // Efecto de "zoom out"
+            const container = document.getElementById('app-container');
+            container.classList.add('scale-95', 'opacity-0');
+            
+            setTimeout(() => {
+                finalScreen.classList.add('hidden');
+                welcomeScreen.classList.remove('hidden');
+                nameInput.value = studentName; // Mantenemos el nombre por comodidad
+                container.classList.remove('scale-95', 'opacity-0');
+            }, 300);
+        }
+        
+        // --- EVENT LISTENERS ---
+        startGameBtn.addEventListener('click', startGame);
+        // El botón de reinicio ahora lleva al inicio, para que "intentos" tenga sentido
+        restartGameBtn.addEventListener('click', restartFromStart);
+        nextQuestionBtn.addEventListener('click', closeModal);
+        
+        // Permitir empezar con "Enter" en el input de nombre
+        nameInput.addEventListener('keyup', (event) => {
+            if (event.key === 'Enter') {
+                startGame();
+            }
+        });
+
+    </script>
+</body>
+</html>
